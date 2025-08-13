@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Disaster Report Dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <link rel="stylesheet" href="landing.css">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+    }
+    header {
+      background: #ff6a00;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px;
+      padding: 20px;
+    }
+    .form-section, .list-section {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top: 0;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      background: #ff6a00;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e65c00;
+    }
+    #map {
+      height: 300px;
+      margin-top: 10px;
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #ff6a00;
+      color: white;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>🌍 Disaster Report Management</header>
+
+<main>
+  <!-- Disaster Report Form -->
+  <div class="form-section">
+    <h2>Submit New Report</h2>
+    <form id="reportForm">
+      <select id="type" required>
+        <option value="">Select Disaster Type</option>
+        <option value="Flood">Flood</option>
+        <option value="Earthquake">Earthquake</option>
+        <option value="Fire">Fire</option>
+        <option value="Storm">Storm</option>
+      </select>
+      <input type="text" id="location" placeholder="Location" required/>
+      <select id="severity" required>
+        <option value="">Severity</option>
+        <option value="Low">Low</option>
+        <option value="Moderate">Moderate</option>
+        <option value="High">High</option>
+      </select>
+      <textarea id="description" placeholder="Description" rows="3"></textarea>
+      <input type="file" id="image" accept="image/*" />
+      <button type="submit">Submit Report</button>
+    </form>
+
+    <!-- Map View -->
+    <h2>Map View</h2>
+    <div id="map"></div>
+  </div>
+
+  <!-- Report Listing -->
+  <div class="list-section">
+    <h2>All Reports</h2>
+    <div class="filter-bar">
+      <select id="filterType">
+        <option value="">All Types</option>
+        <option value="Flood">Flood</option>
+        <option value="Earthquake">Earthquake</option>
+        <option value="Fire">Fire</option>
+        <option value="Storm">Storm</option>
+      </select>
+      <select id="filterSeverity">
+        <option value="">All Severities</option>
+        <option value="Low">Low</option>
+        <option value="Moderate">Moderate</option>
+        <option value="High">High</option>
+      </select>
+    </div>
+    <table id="reportTable">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Location</th>
+          <th>Severity</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+  // Initialize map
+  const map = L.map('map').setView([20.5937, 78.9629], 5); // India center
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  let reports = [];
+
+  document.getElementById('reportForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const type = document.getElementById('type').value;
+    const location = document.getElementById('location').value;
+    const severity = document.getElementById('severity').value;
+    const description = document.getElementById('description').value;
+
+    reports.push({ type, location, severity, description });
+
+    updateTable();
+    alert("Report submitted successfully!");
+    this.reset();
+  });
+
+  function updateTable() {
+    const tbody = document.querySelector('#reportTable tbody');
+    tbody.innerHTML = '';
+
+    const filterType = document.getElementById('filterType').value;
+    const filterSeverity = document.getElementById('filterSeverity').value;
+
+    reports
+      .filter(r => (!filterType || r.type === filterType) && (!filterSeverity || r.severity === filterSeverity))
+      .forEach(r => {
+        const row = `<tr>
+          <td>${r.type}</td>
+          <td>${r.location}</td>
+          <td>${r.severity}</td>
+          <td>${r.description}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+  }
+
+  document.getElementById('filterType').addEventListener('change', updateTable);
+  document.getElementById('filterSeverity').addEventListener('change', updateTable);
+</script>
+
+</body>
+</html>
